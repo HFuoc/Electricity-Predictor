@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dự đoán tiền điện phòng trọ</title>
+<style>
+:root {
+  --bg:#f4f3ef;--surface:#fff;--border:rgba(0,0,0,.09);
+  --text:#1a1a1a;--muted:#72716c;--accent:#1a6ef5;--accent-bg:#e8f0fe;
+  --ok:#0f6e56;--ok-bg:#e1f5ee;--ok-border:rgba(15,110,86,.18);
+  --r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);
+  color:var(--text);min-height:100vh;display:flex;justify-content:center;
+  align-items:flex-start;padding:2rem 1rem}
+.wrap{width:100%;max-width:540px}
+.hd{text-align:center;margin-bottom:1.4rem}
+.pill{display:inline-flex;align-items:center;gap:5px;background:var(--accent-bg);
+  color:var(--accent);font-size:.68rem;font-weight:600;padding:3px 10px;
+  border-radius:20px;margin-bottom:.5rem;letter-spacing:.4px}
+.hd h1{font-size:1.35rem;font-weight:600;margin-bottom:.2rem}
+.hd p{font-size:.78rem;color:var(--muted)}
+.card{background:var(--surface);border-radius:var(--r);
+  border:.5px solid var(--border);padding:1.1rem 1.2rem;margin-bottom:.85rem}
+.stitle{font-size:.67rem;font-weight:600;text-transform:uppercase;letter-spacing:.9px;
+  color:var(--muted);margin-bottom:.85rem;display:flex;align-items:center;gap:7px}
+.stitle::after{content:'';flex:1;height:.5px;background:var(--border)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.7rem}
+.field{display:flex;flex-direction:column;gap:4px}
+label{font-size:.73rem;font-weight:500;color:var(--muted)}
+input[type=number],select{width:100%;padding:7px 10px;border:.5px solid var(--border);
+  border-radius:7px;font-size:.85rem;color:var(--text);background:var(--surface);
+  outline:none;transition:border-color .15s;appearance:none;-webkit-appearance:none}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,110,245,.1)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=range]:disabled{opacity:.35;cursor:not-allowed}
+.field.disabled label{opacity:.45}
+.field.disabled .rgv{opacity:.45}
+.rgh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.rgv{font-size:.78rem;font-weight:600;color:var(--accent)}
+.tg{display:flex;gap:5px}
+.tb{flex:1;padding:6px 0;border:.5px solid var(--border);border-radius:7px;
+  background:var(--surface);font-size:.78rem;font-weight:500;color:var(--muted);
+  cursor:pointer;transition:all .15s;text-align:center}
+.tb.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent)}
+.btn{width:100%;padding:12px;border:none;border-radius:var(--r);
+  background:var(--accent);color:#fff;font-size:.9rem;font-weight:600;
+  cursor:pointer;transition:opacity .15s,transform .1s;margin-top:.4rem}
+.btn:hover{opacity:.9}
+.btn:active{transform:scale(.99)}
+.res{border-radius:var(--r);border:.5px solid var(--ok-border);
+  background:var(--ok-bg);padding:1.2rem;text-align:center;
+  margin-top:.85rem;display:none}
+.res.show{display:block}
+.rlabel{font-size:.68rem;font-weight:600;text-transform:uppercase;
+  letter-spacing:.5px;color:var(--ok);margin-bottom:.3rem}
+.rval{font-size:2rem;font-weight:700;color:var(--ok);line-height:1.1}
+.rrange{font-size:.72rem;color:var(--muted);margin-top:.3rem}
+.bk{margin-top:.9rem;border-top:.5px solid var(--ok-border);padding-top:.75rem;display:none}
+.bk.show{display:block}
+.brow{display:flex;justify-content:space-between;font-size:.73rem;padding:3px 0;color:var(--muted)}
+.brow b{font-weight:500;color:var(--text)}
+.brow.tot{border-top:.5px solid var(--ok-border);margin-top:4px;padding-top:6px;
+  font-weight:600;font-size:.78rem;color:var(--ok)}
+.brow.tot b{color:var(--ok)}
+.insight{margin-top:.9rem;border-top:.5px solid var(--ok-border);padding-top:.75rem;text-align:left}
+.itag{font-size:.66rem;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--ok)}
+.iv{font-size:.8rem;color:var(--text);margin-top:.2rem}
+.inote{font-size:.68rem;color:var(--muted);margin-top:.35rem;line-height:1.35}
+.ref{margin-top:.9rem;border-top:.5px solid var(--ok-border);padding-top:.75rem;text-align:left}
+.ref table{width:100%;border-collapse:collapse;margin-top:.45rem}
+.ref th,.ref td{font-size:.69rem;padding:6px 4px;border-bottom:.5px solid var(--ok-border);vertical-align:top}
+.ref th{color:var(--ok);font-weight:600}
+.ref td{color:var(--text)}
+.ref .mut{color:var(--muted)}
+.hint{font-size:.68rem;color:var(--muted);margin-top:2px}
+.conn{display:flex;justify-content:center;align-items:center;gap:8px;margin:-.2rem 0 .9rem}
+.cbadge{font-size:.67rem;padding:4px 10px;border-radius:14px;border:.5px solid var(--border);background:#f6f6f6;color:var(--muted)}
+.cbadge.api{background:#e8f7ef;border-color:rgba(15,110,86,.22);color:var(--ok)}
+.cbadge.local{background:#fff4e8;border-color:rgba(170,92,0,.2);color:#aa5c00}
+.cbtn{font-size:.67rem;padding:4px 9px;border-radius:14px;border:.5px solid var(--border);background:#fff;color:var(--muted);cursor:pointer}
+.cbtn:hover{border-color:var(--accent);color:var(--accent)}
+.foot{font-size:.67rem;color:var(--muted);text-align:center;margin-top:.7rem}
+@media(max-width:440px){.g3{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="pill">⚡ Random Forest (300 trees) · R² = 0.9418 · 211 mẫu</div>
+    <h1>Dự đoán tiền điện phòng trọ</h1>
+    <p>Nhập thông tin phòng → ước tính hóa đơn điện hàng tháng</p>
+  </div>
+  <div class="conn">
+    <div class="cbadge" id="conn-badge">Đang kiểm tra kết nối API...</div>
+    <button class="cbtn" onclick="checkApiOnLoad()">Thử lại kết nối API</button>
+  </div>
+
+  <div class="card">
+    <div class="stitle">Không gian</div>
+    <div class="g3">
+      <div class="field">
+        <label>Loại nhà</label>
+        <select id="loai-nha" onchange="syncTangInput()">
+          <option value="0" selected>Phòng trọ</option>
+          <option value="1">Chung cư</option>
+          <option value="2">Nhà nguyên căn</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Diện tích (m²)</label>
+        <input type="number" id="dien-tich" value="25" min="5" max="150">
+      </div>
+      <div class="field">
+        <label id="tang-label">Gác lửng (0 hoặc 1)</label>
+        <input type="number" id="tang" value="1" min="0" max="30">
+        <div class="hint" id="tang-hint">Nếu là phòng trọ, nhập 0 = không gác, 1 = có gác.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="stitle">Thiết bị tiêu thụ điện</div>
+    <div class="g3" style="margin-bottom:.75rem">
+      <div class="field">
+        <label>Số người ở</label>
+        <input type="number" id="nguoi" value="2" min="1" max="10">
+      </div>
+      <div class="field">
+        <label>Máy lạnh</label>
+        <input type="number" id="may-lanh" value="1" min="0" max="6" oninput="syncGioML()">
+      </div>
+      <div class="field">
+        <label>Quạt điện</label>
+        <input type="number" id="quat" value="2" min="0" max="12">
+      </div>
+    </div>
+    <div class="field" id="field-gio-ml">
+      <div class="rgh">
+        <label for="gio-ml">Trung bình bật máy lạnh / ngày</label>
+        <span class="rgv" id="gio-ml-v">4h</span>
+      </div>
+      <input type="range" id="gio-ml" min="0" max="24" step="1" value="4" oninput="updateGioML()">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="stitle">Thiết bị phụ</div>
+    <div class="g2">
+      <div class="field">
+        <label>Tủ lạnh</label>
+        <div class="tg" id="g-tulanh">
+          <button class="tb on" data-v="1" onclick="pick('g-tulanh',this)">Có</button>
+          <button class="tb"    data-v="0" onclick="pick('g-tulanh',this)">Không</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Bình nóng lạnh</label>
+        <div class="tg" id="g-binhnl">
+          <button class="tb"    data-v="1" onclick="pick('g-binhnl',this)">Có</button>
+          <button class="tb on" data-v="0" onclick="pick('g-binhnl',this)">Không</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="stitle">Tính toán giá điện</div>
+    <div class="g2">
+      <div class="field">
+        <label>Giá điện / kWh</label>
+        <input type="number" id="gia-kwh" value="4500" min="1000" max="10000" step="100">
+        <div class="hint">Phòng trọ thường 4-5k/kWh, EVN 1.5-3k/kWh</div>
+      </div>
+      <div class="field">
+        <label>Tính VAT 10%?</label>
+        <div class="tg" id="g-vat">
+          <button class="tb"    data-v="0" onclick="pick('g-vat',this)">Không</button>
+          <button class="tb on" data-v="1" onclick="pick('g-vat',this)">Có</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn" onclick="predict()">Dự đoán tiền điện →</button>
+
+  <div class="res" id="res">
+    <div class="rlabel">Ước tính tiền điện / tháng</div>
+    <div class="rval" id="rval">—</div>
+    <div class="rrange" id="rrange"></div>
+    <div class="bk" id="bk">
+      <div class="brow"><span>Loại nhà</span>                    <b id="b-nha">—</b></div>
+      <div class="brow"><span id="b-space-label">Diện tích & gác</span>          <b id="b-space">—</b></div>
+      <div class="brow"><span>Số người ở</span>                <b id="b-nguoi">—</b></div>
+      <div class="brow"><span>Máy lạnh + giờ dùng</span>       <b id="b-lanh">—</b></div>
+      <div class="brow"><span>Quạt điện</span>                  <b id="b-quat">—</b></div>
+      <div class="brow"><span>Tủ lạnh + bình nóng lạnh</span>  <b id="b-phu">—</b></div>
+      <div class="brow tot"><span>Tổng ước tính</span>          <b id="b-total">—</b></div>
+    </div>
+    <div class="insight">
+      <div class="itag">Quy đổi sang chỉ số điện</div>
+      <div class="iv">Sản lượng ước tính: <b id="kwh-est">—</b></div>
+      <div class="iv">Giá điện: <b id="kwh-price">—</b></div>
+      <div class="inote">Ước tính kWh dựa trên công suất thiết bị × giờ sử dụng (máy lạnh ~0.9kW, quạt ~0.075kW×10h/ngày, tủ lạnh ~0.04kW liên tục, bình nóng lạnh ~2kW×0.3h/người/ngày). Tiền điện = kWh × giá bạn nhập. Model RF hiển thị tham chiếu bên dưới.</div>
+    </div>
+    <div class="ref">
+      <div class="itag">Bảng tham chiếu ảnh hưởng</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Yếu tố</th>
+            <th>Giá trị</th>
+            <th>Ảnh hưởng</th>
+            <th>Giải thích</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Loại nhà</td>
+            <td id="rf-nha-v">—</td>
+            <td id="rf-nha-c">—</td>
+            <td class="mut">Dùng hệ số điều chỉnh theo bối cảnh sử dụng điện.</td>
+          </tr>
+          <tr>
+            <td>Số người ở</td>
+            <td id="rf-nguoi-v">—</td>
+            <td id="rf-nguoi-c">—</td>
+            <td class="mut">Nhiều người hơn thường kéo theo nhu cầu điện cao hơn.</td>
+          </tr>
+          <tr>
+            <td>Quạt điện</td>
+            <td id="rf-quat-v">—</td>
+            <td id="rf-quat-c">—</td>
+            <td class="mut">Tăng số quạt làm tăng tiêu thụ điện nền theo thời gian dùng.</td>
+          </tr>
+          <tr>
+            <td>Tủ lạnh</td>
+            <td id="rf-tulanh-v">—</td>
+            <td id="rf-tulanh-c">—</td>
+            <td class="mut">Thiết bị chạy gần như liên tục nên có phần nền cố định.</td>
+          </tr>
+          <tr>
+            <td>Bình nóng lạnh</td>
+            <td id="rf-binhnl-v">—</td>
+            <td id="rf-binhnl-c">—</td>
+            <td class="mut">Thiết bị công suất cao, dùng càng thường xuyên thì tiền càng tăng.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="inote">Các dòng trên là đóng góp theo mô hình hồi quy (tham chiếu). Nếu một mục có ảnh hưởng dương, tổng tiền dự đoán sẽ tăng.</div>
+    </div>
+  </div>
+
+  <div class="foot">kWh ước tính × giá điện bạn nhập + VAT · Model RF (300 trees, R²=0.9418) dùng để tham chiếu</div>
+</div>
+
+<script>
+const API_URL = 'http://localhost:5000/predict';
+
+function pick(id, btn) {
+  document.querySelectorAll('#'+id+' .tb').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+}
+function gv(id) { return parseFloat(document.getElementById(id).value) || 0; }
+function gt(id) { return parseFloat(document.querySelector('#'+id+' .tb.on').dataset.v); }
+function fmt(n)  { return Math.round(n).toLocaleString('vi-VN') + ' ₫'; }
+function fmts(n) { return (n >= 0 ? '+' : '') + Math.round(n).toLocaleString('vi-VN') + ' ₫'; }
+function fmtKwh(n){ return Math.max(0, n).toFixed(1).replace('.', ',') + ' kWh'; }
+function fmtPrice(n){ return Math.round(Math.max(0, n)).toLocaleString('vi-VN') + ' ₫/kWh'; }
+function txtNha(v){
+  if (v === 1) return 'Chung cư';
+  if (v === 2) return 'Nhà nguyên căn';
+  return 'Phòng trọ';
+}
+function setConnStatus(mode) {
+  const badge = document.getElementById('conn-badge');
+  badge.classList.remove('api', 'local');
+  if (mode === 'api') {
+    badge.classList.add('api');
+    badge.textContent = 'API online · đang dự đoán qua backend';
+  } else if (mode === 'local') {
+    badge.classList.add('local');
+    badge.textContent = 'Fallback local · API chưa sẵn sàng';
+  } else {
+    badge.textContent = 'Đang kiểm tra kết nối API...';
+  }
+}
+function updateGioML() {
+  const gio = Math.round(gv('gio-ml'));
+  document.getElementById('gio-ml-v').textContent = `${gio}h`;
+}
+function syncGioML() {
+  const mayLanh = gv('may-lanh');
+  const slider  = document.getElementById('gio-ml');
+  const field   = document.getElementById('field-gio-ml');
+  if (mayLanh === 0) {
+    slider.disabled = true;
+    slider.value = '0';
+    field.classList.add('disabled');
+    document.getElementById('gio-ml-v').textContent = '0h';
+  } else {
+    slider.disabled = false;
+    field.classList.remove('disabled');
+    updateGioML();
+  }
+}
+function syncTangInput() {
+  const loaiNha = Math.round(gv('loai-nha'));
+  const tangEl = document.getElementById('tang');
+  const tangLabel = document.getElementById('tang-label');
+  const tangHint = document.getElementById('tang-hint');
+  const bSpaceLabel = document.getElementById('b-space-label');
+
+  if (loaiNha === 0) {
+    tangLabel.textContent = 'Gác lửng (0 hoặc 1)';
+    tangHint.textContent = 'Nếu là phòng trọ, nhập 0 = không gác, 1 = có gác.';
+    bSpaceLabel.textContent = 'Diện tích & gác';
+    tangEl.min = '0';
+    tangEl.max = '1';
+    tangEl.step = '1';
+    tangEl.value = String(Math.max(0, Math.min(1, Math.round(gv('tang')))));
+  } else {
+    tangLabel.textContent = 'Tầng lầu';
+    tangHint.textContent = 'Áp dụng cho chung cư hoặc nhà nguyên căn.';
+    bSpaceLabel.textContent = 'Diện tích & tầng';
+    tangEl.min = '0';
+    tangEl.max = '30';
+    tangEl.step = '1';
+    tangEl.value = String(Math.max(0, Math.min(30, Math.round(gv('tang')))));
+  }
+}
+
+function collectInput() {
+  const loaiNha  = gv('loai-nha');
+  const dienTich = gv('dien-tich');
+  const tang     = Math.round(gv('loai-nha')) === 0 ? Math.max(0, Math.min(1, Math.round(gv('tang')))) : gv('tang');
+  const nguoi    = gv('nguoi');
+  const mayLanh  = gv('may-lanh');
+  const quat     = gv('quat');
+  const tuLanh   = gt('g-tulanh');
+  const binhNL   = gt('g-binhnl');
+  const gioML    = parseFloat(document.getElementById('gio-ml').value);
+  const giaKwh   = gv('gia-kwh');
+  const vat      = gt('g-vat');
+  return { loaiNha, dienTich, tang, nguoi, mayLanh, quat, tuLanh, binhNL, gioML, giaKwh, vat };
+}
+
+function predictLocal(input) {
+  const { loaiNha, dienTich, tang, nguoi, mayLanh, quat, tuLanh, binhNL, gioML, giaKwh } = input;
+  const nhaFactor = [1.0, 1.08, 1.15][Math.round(loaiNha)] || 1.0;
+
+  // Ước tính kWh từ heuristic thiết bị
+  const kwhAC      = mayLanh * gioML * 0.9 * 30;
+  const kwhFan     = quat * 0.075 * 10 * 30;
+  const kwhFridge  = tuLanh ? (0.04 * 24 * 30) : 0;
+  const kwhHeater  = binhNL ? (nguoi * 2.0 * 0.3 * 30) : 0;
+  const kwhBase    = (nguoi * 0.3 * 30 + dienTich * 0.03 * 30) * nhaFactor;
+  const kwhTotal   = Math.max(10, kwhAC + kwhFan + kwhFridge + kwhHeater + kwhBase);
+
+  // Tiền = kWh × giá người dùng nhập
+  const priceTotal = kwhTotal * giaKwh;
+  const margin     = priceTotal * 0.15;
+
+  // Breakdown theo tỉ lệ kWh
+  const energyMap = {
+    dien_tich_va_tang: Math.max(0, dienTich * 0.03 * 30 + tang * 2.0),
+    so_nguoi:          Math.max(0, nguoi * 0.3 * 30),
+    may_lanh_va_gio:   Math.max(0, kwhAC),
+    quat:              Math.max(0, kwhFan),
+    tu_lanh_va_binh_nl: Math.max(0, kwhFridge + kwhHeater),
+  };
+  const energySum = Object.values(energyMap).reduce((a, b) => a + b, 0) || 1;
+  const breakdownVnd = {};
+  for (const [k, v] of Object.entries(energyMap)) {
+    breakdownVnd[k] = priceTotal * (v / energySum);
+  }
+  breakdownVnd.loai_nha = priceTotal * (nhaFactor - 1.0) / nhaFactor;
+
+  // Fallback local không có RF model — rf_predicted_vnd = 0 để frontend biết
+  return {
+    predicted_vnd: priceTotal,
+    lower_vnd: Math.max(0, priceTotal - margin),
+    upper_vnd: priceTotal + margin,
+    avg_price_vnd_per_kwh: giaKwh,
+    estimated_kwh: kwhTotal,
+    rf_predicted_vnd: 0,
+    breakdown_vnd: breakdownVnd
+  };
+}
+
+function renderPrediction(input, result, source) {
+  const { loaiNha, nguoi, quat, tuLanh, binhNL, giaKwh, vat } = input;
+
+  // Tiền = kWh × giá người dùng nhập (đã nhất quán với ô nhập liệu)
+  const baseTotal = result.predicted_vnd;
+  const displayValue = vat ? baseTotal * 1.1 : baseTotal;
+  const vatLabel = vat ? ' (có VAT 10%)' : ' (chưa VAT)';
+  document.getElementById('rval').textContent = fmt(displayValue);
+
+  // Dòng phụ: kWh ước tính và giá điện đúng với ô nhập
+  const rfNote = result.rf_predicted_vnd > 0
+    ? ` · Model RF: ${fmt(result.rf_predicted_vnd)}`
+    : '';
+  document.getElementById('rrange').textContent =
+    `~${fmtKwh(result.estimated_kwh)} × ${fmtPrice(result.avg_price_vnd_per_kwh)}/kWh${vatLabel}${rfNote}${source === 'local' ? ' · (fallback local)' : ''}`;
+
+  document.getElementById('b-nha').textContent = fmts(result.breakdown_vnd.loai_nha);
+  document.getElementById('b-space').textContent = fmts(result.breakdown_vnd.dien_tich_va_tang);
+  document.getElementById('b-nguoi').textContent = fmts(result.breakdown_vnd.so_nguoi);
+  document.getElementById('b-lanh').textContent  = fmts(result.breakdown_vnd.may_lanh_va_gio);
+  document.getElementById('b-quat').textContent  = fmts(result.breakdown_vnd.quat);
+  document.getElementById('b-phu').textContent   = fmts(result.breakdown_vnd.tu_lanh_va_binh_nl);
+  document.getElementById('b-total').textContent = fmt(displayValue);
+  document.getElementById('kwh-est').textContent = fmtKwh(result.estimated_kwh);
+  document.getElementById('kwh-price').textContent = fmtPrice(result.avg_price_vnd_per_kwh);
+
+  document.getElementById('rf-nha-v').textContent = txtNha(Math.round(loaiNha));
+  document.getElementById('rf-nha-c').textContent = fmts(result.breakdown_vnd.loai_nha);
+  document.getElementById('rf-nguoi-v').textContent = `${Math.round(nguoi)} người`;
+  document.getElementById('rf-nguoi-c').textContent = fmts(result.breakdown_vnd.so_nguoi);
+  document.getElementById('rf-quat-v').textContent = `${Math.round(quat)} quạt`;
+  document.getElementById('rf-quat-c').textContent = fmts(result.breakdown_vnd.quat);
+  document.getElementById('rf-tulanh-v').textContent = tuLanh ? 'Có' : 'Không';
+  document.getElementById('rf-tulanh-c').textContent = fmts(result.breakdown_vnd.tu_lanh_va_binh_nl * (tuLanh ? 0.5 : 0));
+  document.getElementById('rf-binhnl-v').textContent = binhNL ? 'Có' : 'Không';
+  document.getElementById('rf-binhnl-c').textContent = fmts(result.breakdown_vnd.tu_lanh_va_binh_nl * (binhNL ? 0.5 : 0));
+
+  document.getElementById('res').classList.add('show');
+  document.getElementById('bk').classList.add('show');
+  document.getElementById('res').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+async function predict() {
+  const input = collectInput();
+  const payload = {
+    loai_nha_enc: Math.round(input.loaiNha),
+    dien_tich: input.dienTich,
+    tang: input.tang,
+    so_nguoi: Math.round(input.nguoi),
+    so_may_lanh: Math.round(input.mayLanh),
+    so_quat: Math.round(input.quat),
+    tu_lanh_enc: Math.round(input.tuLanh),
+    binh_nl_enc: Math.round(input.binhNL),
+    gio_may_lanh_num: input.gioML,
+    gia_kwh: input.giaKwh
+  };
+
+  try {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!response.ok) throw new Error('API response not ok');
+    const result = await response.json();
+    setConnStatus('api');
+    renderPrediction(input, result, 'api');
+  } catch (err) {
+    const result = predictLocal(input);
+    setConnStatus('local');
+    renderPrediction(input, result, 'local');
+  }
+}
+
+async function checkApiOnLoad() {
+  setConnStatus('checking');
+  try {
+    const response = await fetch('http://localhost:5000/health');
+    if (!response.ok) throw new Error('health check failed');
+    setConnStatus('api');
+  } catch (err) {
+    setConnStatus('local');
+  }
+}
+updateGioML();
+syncTangInput();
+syncGioML();
+checkApiOnLoad();
+</script>
+</body>
+</html>

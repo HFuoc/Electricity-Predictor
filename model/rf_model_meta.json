@@ -1,0 +1,21 @@
+{
+  "model_name": "random_forest_300",
+  "feature_names": [
+    "loai_nha_enc",
+    "dien_tich",
+    "tang",
+    "so_nguoi",
+    "so_may_lanh",
+    "so_quat",
+    "tu_lanh_enc",
+    "binh_nl_enc",
+    "gio_may_lanh_num"
+  ],
+  "n_samples": 211,
+  "metrics_test": {
+    "mae": 221566.9,
+    "rmse": 349524.71,
+    "r2": 0.9412
+  },
+  "note": "Data cleaned via data/clean.py then trained with RandomForestRegressor."
+}

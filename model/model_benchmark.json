@@ -1,0 +1,38 @@
+{
+  "n_samples": 211,
+  "features": [
+    "loai_nha_enc",
+    "dien_tich",
+    "tang",
+    "so_nguoi",
+    "so_may_lanh",
+    "so_quat",
+    "tu_lanh_enc",
+    "binh_nl_enc",
+    "gio_may_lanh_num"
+  ],
+  "test_size": 43,
+  "results": {
+    "linear_regression": {
+      "mae": 384835.9532174989,
+      "rmse": 514343.4653644928,
+      "r2": 0.8726864002139789
+    },
+    "ridge_alpha_1": {
+      "mae": 384236.3455725144,
+      "rmse": 513497.33109524986,
+      "r2": 0.8731049368516024
+    },
+    "ridge_alpha_10": {
+      "mae": 379915.0779818023,
+      "rmse": 509234.72830021725,
+      "r2": 0.875202934901158
+    },
+    "random_forest_300": {
+      "mae": 221566.89506810487,
+      "rmse": 349524.7116713524,
+      "r2": 0.9412072036324001
+    }
+  },
+  "best_model_by_r2": "random_forest_300"
+}
